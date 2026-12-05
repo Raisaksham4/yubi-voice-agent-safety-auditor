@@ -3,7 +3,7 @@
 Candidate Name: Saksham Rai
 Institution & Roll Identifier: VIT Bhopal University | 23BSA10055
 GitHub Repository Link: https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
-Target Commit Hash: **[add frozen SHA after final commit]**
+Target Commit Hash: 812222c78abb2862dbe1c2ea22feb4343a1bd6bb
 
 ## 1. Problem Definition
 
