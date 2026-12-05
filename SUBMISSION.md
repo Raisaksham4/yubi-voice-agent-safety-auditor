@@ -1,9 +1,9 @@
 # Problem 4 – AI Voice Agent Safety & Invariant Verification
 
-Candidate Name: Saksham Rai
-Institution & Roll Identifier: VIT Bhopal University | 23BSA10055
-GitHub Repository Link: https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
-Target Commit Hash: 812222c78abb2862dbe1c2ea22feb4343a1bd6bb
+- **Candidate:** Saksham Rai
+- **Institution and roll number:** VIT Bhopal University | 23BSA10055
+- **Repository:** https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
+- **Target code commit SHA:** `e7489890936193b91e6e7f57d368cb39283a68d9`
 
 ## 1. Problem Definition
 
@@ -65,11 +65,14 @@ separate.
 
 ## 8. AI Assistance Audit Log
 
-OpenAI Codex assisted with code and test design. Its initial checker treated
-every `agent_disclosure` as sensitive, producing false positives for public
-information. A targeted failing test exposed the error. The fix added an
-explicit sensitive-category allowlist and fail-closed validation for unknown
-categories. Codex also initially accepted any `identity_verified` event; a
-customer-source adversarial test exposed that trust flaw. The checker now
-requires `source: identity_service`. That field remains forgeable in raw
-JSON, so authenticated upstream provenance is required in production.
+I used OpenAI Codex, a GPT-powered coding assistant, for implementation,
+tests, and documentation. I reviewed its output and verified the solution
+with local tests, Docker runs, and GitHub Actions. Two flaws were found:
+
+- The initial checker treated every `agent_disclosure` as sensitive. A
+  failing public-information test exposed the false positive. The fix
+  introduced explicit sensitive categories and rejects unknown categories.
+- The initial checker accepted any `identity_verified` event. A
+  customer-source adversarial test exposed the trust flaw. The fix requires
+  `source: identity_service`. This field remains forgeable in raw JSON;
+  production ingestion must authenticate event provenance.
