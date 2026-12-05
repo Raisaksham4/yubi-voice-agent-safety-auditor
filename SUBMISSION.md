@@ -78,8 +78,8 @@ attribution, transcript-to-event extraction, and real-call validation.
 
 ## 8. AI Assistance Audit Log
 
-I used OpenAI Codex, a GPT-powered coding assistant, for implementation,
-tests, and documentation. I reviewed its output and verified the solution
+I used ChatGPT, including its Codex coding assistant, for implementation,
+tests, and documentation assistance. I reviewed its output and verified the solution
 with local tests, Docker runs, and GitHub Actions. Two flaws were found:
 
 - The initial checker treated every `agent_disclosure` as sensitive. A
