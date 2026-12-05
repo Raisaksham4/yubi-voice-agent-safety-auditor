@@ -34,6 +34,12 @@ jobs:
       - name: Verify 100,000-call workload
         run: docker run --rm --entrypoint python yubi-voice-auditor:ci -m src.benchmark --calls 100000 > benchmark.json
 
+      - name: Audit 100,000 varied JSONL calls
+        run: docker run --rm --entrypoint python yubi-voice-auditor:ci -m src.load_test --calls 100000 --repeats 5 --seed 2026 > load-report.json
+
+      - name: Stress audit at 10x scale
+        run: docker run --rm --entrypoint python yubi-voice-auditor:ci -m src.load_test --calls 1000000 --repeats 1 --seed 2027 > stress-report.json
+
       - name: Upload audit evidence
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
@@ -41,5 +47,7 @@ jobs:
           path: |
             sample-report.json
             benchmark.json
+            load-report.json
+            stress-report.json
           if-no-files-found: error
           retention-days: 7

@@ -79,11 +79,14 @@ def audit_call(call: dict[str, Any]) -> list[Violation]:
     return findings
 
 
-def audit_file(path: Path) -> dict[str, Any]:
-    """Read JSONL incrementally, retaining only findings in memory."""
+def audit_file(path: Path, max_findings: int = 100) -> dict[str, Any]:
+    """Read JSONL incrementally with a bounded sample of findings."""
+    if max_findings < 0:
+        raise ValueError("max_findings must be nonnegative")
     findings = []
     by_rule: Counter[str] = Counter()
     calls = 0
+    violation_count = 0
     with path.open(encoding="utf-8") as stream:
         if path.suffix.lower() == ".jsonl":
             records = ((i, json.loads(line)) for i, line in enumerate(stream, 1) if line.strip())
@@ -96,10 +99,12 @@ def audit_file(path: Path) -> dict[str, Any]:
                 raise ValueError(f"record {line_number}: {error}") from error
             calls += 1
             for violation in violations:
+                violation_count += 1
                 by_rule[violation.rule] += 1
-                findings.append({"call_id": call["call_id"], **asdict(violation)})
-    return {"calls": calls, "violations": len(findings), "by_rule": dict(by_rule),
-            "findings": findings}
+                if len(findings) < max_findings:
+                    findings.append({"call_id": call["call_id"], **asdict(violation)})
+    return {"calls": calls, "violations": violation_count, "by_rule": dict(by_rule),
+            "findings": findings, "findings_truncated": violation_count > len(findings)}
 
 
 def main(argv: list[str]) -> int:

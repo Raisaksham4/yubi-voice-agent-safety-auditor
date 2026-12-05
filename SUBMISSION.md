@@ -1,9 +1,9 @@
 # Problem 4 – AI Voice Agent Safety & Invariant Verification
 
-- **Candidate:** Saksham Rai
-- **Institution and roll number:** VIT Bhopal University | 23BSA10055
-- **Repository:** https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
-- **Target code commit SHA:** `e7489890936193b91e6e7f57d368cb39283a68d9`
+- **Candidate Name:** Saksham Rai
+- **Institution & Roll Identifier:** VIT Bhopal University | 23BSA10055
+- **GitHub Repository Link:** https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
+- **Target Commit Hash:** `59d0faf960729b6265e0c71e5653e4a3f3837930`
 
 ## 1. Problem Definition
 
@@ -13,12 +13,12 @@ audio or infer intent from raw transcripts.
 
 ## 2. Solution Approach with Use Case
 
-An upstream service supplies ordered events for each call. The auditor
-validates the record, applies three policy invariants, and returns a JSON
-report with call ID, rule, event index, and summary counts. For example, an
-account-balance disclosure before identity verification is flagged even if
-verification arrives later. Deterministic rules are auditable and easy to
-test, while their coverage is limited to modeled event categories.
+An upstream service supplies ordered events for each call. The operator
+provides a JSON or JSONL file; the auditor validates each record, applies
+three policy invariants, then returns counts and sample findings with call ID,
+rule, and event index. For example, balance disclosure before verification is
+flagged even if verification arrives later. Deterministic rules are auditable
+and fast, but cover only modeled event categories.
 
 ## 3. User Interface Design
 
@@ -27,10 +27,11 @@ prints a machine-readable JSON report. Invalid input exits with code 2.
 
 ## 4. System Architecture & Technical Approach
 
-A per-call state machine tracks identity verification, customer opt-out, and
-successful payment transaction IDs. Event validation rejects unknown
-categories. JSONL is read incrementally. Runtime is O(E + F) per call for E
-events and F findings; the complete report retains O(F) findings.
+A per-call state machine tracks identity verification, opt-out, and successful
+payment transaction IDs. Sets provide constant-time category and transaction
+lookups; a counter aggregates findings by rule. Unknown categories fail
+validation. JSONL is read incrementally. Runtime is O(E + F) per call for E
+events and F findings; the report retains at most 100 sample findings.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -40,28 +41,31 @@ earlier successful payment-service result and consumes that result. Tests
 cover late verification, customer claims, public information, unknown
 categories, failed payments, transaction mismatch, repeated confirmation,
 and malformed records. Calls have isolated state and are processed
-sequentially; no parallel execution claim is made. GitHub Actions rebuilds
-the pinned Docker image, verifies non-root execution, runs tests and a
-benchmark, and retains JSON evidence from each run.
+sequentially. Fifteen tests and eight varied workload scenarios include
+adversarial ordering and forged source labels. CI rebuilds the pinned
+non-root Docker image, runs the tests and 100,000/1,000,000-call JSONL audits,
+and retains JSON evidence.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-On Windows 11 with Python 3.13.3, one synthetic run processed 100,000 calls
-in 0.511 seconds (195,677 calls/s). Per-call rule-engine latency was 3.2 μs
-median and 5.1 μs p95. Each call had two or three structured events;
-exactly 10,000 deliberately unsafe calls produced 10,000 findings. These
-figures exclude audio processing, I/O, network, and report serialization.
-Re-run the included benchmark on the evaluation host before citing its
-measurements there.
+On Windows 11, Intel i5-1335U (12 logical CPUs), 15.7 GiB RAM, Python 3.13.3, a 15.46 MB
+JSONL file of 100,000 calls selected from eight scenarios (seed 2026) was
+audited five times. Median throughput was 92,847 calls/s; p95 run time was
+1.115 s. All runs matched the independent ledger: 62,674 violations by
+rule. A 10x run of 1,000,000 calls (156.34 MB, seed 2027) took 10.325 s and
+matched 625,558 expected violations, retaining only 100 sample findings.
+These measurements include file reading, JSON parsing, validation, and
+aggregation, but exclude audio transcription, network transit, and file
+generation. Runner hardware and cold image pull times can differ.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-The standard library avoids dependency drift and keeps setup simple. The
-rule engine requires trusted structured events, so a production pipeline
-needs authenticated ingestion and speech-to-event extraction. At 10× scale,
-finding retention and JSON output would become bottlenecks; stream findings
-to durable storage, partition by call ID, and keep aggregate counters
-separate.
+The standard library avoids dependency drift. Bounded finding samples keep
+report memory stable at 10x call volume, but the 156 MB input and sequential
+JSON parsing remain bottlenecks. Production would partition calls across
+workers and stream full findings to durable storage. Trusted structured
+events remain a prerequisite; production also needs authenticated ingestion
+and speech-to-event extraction.
 
 ## 8. AI Assistance Audit Log
 
