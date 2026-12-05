@@ -1,8 +1,9 @@
 # Voice Agent Safety Auditor
 
-Problem 4 of the Yubi Engineering Campus Challenge. This Python prototype audits
-**structured call events** against deterministic safety rules. It does not
-transcribe audio or infer events from free-form speech.
+Problem 4 of the Yubi Engineering Campus Challenge. The core Python prototype
+audits **structured call events** against deterministic safety rules. An
+optional AWS Transcribe adapter accepts WAV audio and returns transcript text.
+Transcription alone does not infer policy events or produce a safety verdict.
 
 ## One-command container run
 
@@ -22,7 +23,8 @@ that the container runs as UID 65532, executes the invariant tests, checks the
 sample finding, and runs 100,000-call and 1,000,000-call JSONL workloads. Each
 successful run saves audit and workload reports as an `audit-evidence` artifact
 for seven days. The workflow uses read-only repository permissions and pins
-external actions to exact commit SHAs.
+external actions to exact commit SHAs. A separate job checks Terraform
+formatting and validates the locked AWS provider without AWS credentials.
 
 ## Run locally
 
@@ -43,6 +45,46 @@ Malformed records produce an input error and exit code 2. A valid audit,
 including one with violations, exits 0; callers must inspect `violations`.
 Reports retain at most 100 sample findings while preserving exact counts
 and a `findings_truncated` flag.
+
+## Optional AWS audio ingestion
+
+The core audit command remains offline and needs no AWS account. The audio
+adapter validates uncompressed 16-bit PCM WAV (one or two channels, 8-48 kHz,
+up to 100 MiB), records a SHA-256 checksum and duration, uploads the file to
+private S3, starts an Amazon Transcribe batch job, polls for completion, and
+reads the transcript JSON from the same bucket. It does **not** automatically
+label speakers, infer sensitive disclosures, or call `audit_call` from text.
+No live AWS transcription has been verified in this repository.
+
+```powershell
+python -m pip install -r requirements-audio.txt
+python -m src.aws_audio .\path\to\call.wav --call-id demo-1 --dry-run
+```
+
+The dry run validates the local WAV without contacting AWS. For a live run,
+review the selected AWS account, permissions, and charges before provisioning.
+Terraform creates a private S3 input/transcript bucket in `ap-south-1` by
+default, blocks public access, enables SSE-S3 encryption, and expires objects
+after seven days:
+
+```powershell
+terraform -chdir=infra init
+terraform -chdir=infra validate
+terraform -chdir=infra plan
+# After reviewing the plan:
+terraform -chdir=infra apply
+$bucket = terraform -chdir=infra output -raw audio_bucket_name
+python -m src.aws_audio .\path\to\call.wav --call-id demo-1 --bucket $bucket --region ap-south-1 --profile default
+```
+
+The AWS identity needs S3 bucket administration to apply Terraform, and
+`s3:PutObject`/`s3:GetObject` on the bucket plus
+`transcribe:StartTranscriptionJob` and `transcribe:GetTranscriptionJob`
+for the run. The bucket policy grants Transcribe access only to
+`inputs/` for reads and `transcripts/` for writes, conditioned on the
+account and transcription-job ARN. Terraform state may include account and
+resource details; keep it out of Git. Do not use real customer audio without
+appropriate permission.
 
 ## Event contract
 
@@ -89,9 +131,10 @@ finding storage and distributed ingestion are still needed.
 upstream ingestion service. A caller who can edit the input JSON can forge
 `identity_service` or `payment_service`. Production deployment must
 authenticate service events and preserve event provenance before this auditor
-can make security guarantees. The project also does not check transcripts,
-classify speech, or measure detection accuracy on real calls. The included
-policies are illustrative, not Yubi's internal policies.
+can make security guarantees. The optional audio adapter transcribes speech
+but does not check transcript content, classify speakers, or measure
+detection accuracy on real calls. The included policies are illustrative,
+not Yubi's internal policies.
 
 ## Benchmark
 

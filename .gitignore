@@ -4,3 +4,10 @@ __pycache__/
 .pytest_cache/
 .coverage
 reports/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+crash.log
+work/

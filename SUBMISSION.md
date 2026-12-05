@@ -8,8 +8,8 @@
 ## 1. Problem Definition
 
 Continuously audit structured voice-agent call events for policy breaches.
-The prototype checks event order and service evidence; it does not process
-audio or infer intent from raw transcripts.
+An optional AWS adapter ingests WAV audio and obtains a transcript, but
+transcript-to-policy-event extraction remains outside the verified engine.
 
 ## 2. Solution Approach with Use Case
 
@@ -18,12 +18,14 @@ provides a JSON or JSONL file; the auditor validates each record, applies
 three policy invariants, then returns counts and sample findings with call ID,
 rule, and event index. For example, balance disclosure before verification is
 flagged even if verification arrives later. Deterministic rules are auditable
-and fast, but cover only modeled event categories.
+and fast, but cover only modeled event categories. A separate command can
+upload WAV audio to S3 and request AWS batch transcription.
 
 ## 3. User Interface Design
 
-The command-line interface accepts one JSON call or a JSONL collection and
-prints a machine-readable JSON report. Invalid input exits with code 2.
+The CLI accepts JSON/JSONL calls and prints a machine-readable report. An
+optional `--dry-run` command validates WAV before any cloud request. Invalid
+input exits with code 2.
 
 ## 4. System Architecture & Technical Approach
 
@@ -32,6 +34,8 @@ payment transaction IDs. Sets provide constant-time category and transaction
 lookups; a counter aggregates findings by rule. Unknown categories fail
 validation. JSONL is read incrementally. Runtime is O(E + F) per call for E
 events and F findings; the report retains at most 100 sample findings.
+Terraform defines a private, encrypted S3 bucket with seven-day expiration;
+Boto3 handles upload, batch job polling, and transcript retrieval.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -41,7 +45,8 @@ earlier successful payment-service result and consumes that result. Tests
 cover late verification, customer claims, public information, unknown
 categories, failed payments, transaction mismatch, repeated confirmation,
 and malformed records. Calls have isolated state and are processed
-sequentially. Fifteen tests and eight varied workload scenarios include
+sequentially. Nineteen tests, including mocked AWS success/failure, and eight
+varied workload scenarios include
 adversarial ordering and forged source labels. CI rebuilds the pinned
 non-root Docker image, runs the tests and 100,000/1,000,000-call JSONL audits,
 and retains JSON evidence.
@@ -56,7 +61,8 @@ rule. A 10x run of 1,000,000 calls (156.34 MB, seed 2027) took 10.325 s and
 matched 625,558 expected violations, retaining only 100 sample findings.
 These measurements include file reading, JSON parsing, validation, and
 aggregation, but exclude audio transcription, network transit, and file
-generation. Runner hardware and cold image pull times can differ.
+generation. Runner hardware and cold image pull times can differ. No live AWS
+speech-to-text latency or accuracy is claimed.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -64,8 +70,8 @@ The standard library avoids dependency drift. Bounded finding samples keep
 report memory stable at 10x call volume, but the 156 MB input and sequential
 JSON parsing remain bottlenecks. Production would partition calls across
 workers and stream full findings to durable storage. Trusted structured
-events remain a prerequisite; production also needs authenticated ingestion
-and speech-to-event extraction.
+events remain a prerequisite. The Transcribe path still needs speaker
+attribution, transcript-to-event extraction, and real-call validation.
 
 ## 8. AI Assistance Audit Log
 
