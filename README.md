@@ -54,7 +54,12 @@ up to 100 MiB), records a SHA-256 checksum and duration, uploads the file to
 private S3, starts an Amazon Transcribe batch job, polls for completion, and
 reads the transcript JSON from the same bucket. It does **not** automatically
 label speakers, infer sensitive disclosures, or call `audit_call` from text.
-No live AWS transcription has been verified in this repository.
+One live AWS transcription of a generated 7.923-second English WAV was
+verified in `ap-south-1` on 2026-12-06. The job completed and returned:
+"Hello This is a synthetic test call for the UV voice auditor. Please confirm
+the test transcript." This verifies upload, batch transcription, and private
+transcript retrieval for that clip; it does not establish speech accuracy or
+policy detection on real calls.
 
 ```powershell
 python -m pip install -r requirements-audio.txt

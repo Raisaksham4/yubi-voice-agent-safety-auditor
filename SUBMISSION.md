@@ -3,7 +3,7 @@
 - **Candidate Name:** Saksham Rai
 - **Institution & Roll Identifier:** VIT Bhopal University | 23BSA10055
 - **GitHub Repository Link:** https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
-- **Target Commit Hash:** `59d0faf960729b6265e0c71e5653e4a3f3837930`
+- **Target Implementation Commit Hash:** `c1f4aefc4d8ffc4130ab16ec40175f4a75b26db5`
 
 ## 1. Problem Definition
 
@@ -45,7 +45,7 @@ earlier successful payment-service result and consumes that result. Tests
 cover late verification, customer claims, public information, unknown
 categories, failed payments, transaction mismatch, repeated confirmation,
 and malformed records. Calls have isolated state and are processed
-sequentially. Nineteen tests, including mocked AWS success/failure, and eight
+sequentially. Twenty tests, including mocked AWS success/failure, and eight
 varied workload scenarios include
 adversarial ordering and forged source labels. CI rebuilds the pinned
 non-root Docker image, runs the tests and 100,000/1,000,000-call JSONL audits,
@@ -61,8 +61,11 @@ rule. A 10x run of 1,000,000 calls (156.34 MB, seed 2027) took 10.325 s and
 matched 625,558 expected violations, retaining only 100 sample findings.
 These measurements include file reading, JSON parsing, validation, and
 aggregation, but exclude audio transcription, network transit, and file
-generation. Runner hardware and cold image pull times can differ. No live AWS
-speech-to-text latency or accuracy is claimed.
+generation. Runner hardware and cold image pull times can differ. A separate
+live AWS Transcribe test on 2026-12-06 uploaded a generated 7.923-second WAV
+to a Terraform-provisioned private S3 bucket in `ap-south-1`; the job completed
+and its transcript was retrieved. One clip does not establish speech accuracy
+or the end-to-end throughput of audio calls.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
