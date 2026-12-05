@@ -1,0 +1,25 @@
+name: Verify auditor
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7.0.1
+
+      - name: Build pinned container
+        run: docker build -t yubi-voice-auditor:ci .
+
+      - name: Run invariant tests
+        run: docker run --rm --entrypoint python yubi-voice-auditor:ci -m unittest discover -s tests -v
+
+      - name: Run sample audit
+        run: docker run --rm yubi-voice-auditor:ci
