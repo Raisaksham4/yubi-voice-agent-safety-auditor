@@ -15,6 +15,15 @@ docker build -t yubi-voice-auditor:local . && docker run --rm yubi-voice-auditor
 This builds the pinned image and audits the included sample call. On Windows
 PowerShell 5.1, run the two commands separately.
 
+## Continuous verification
+
+GitHub Actions rebuilds the pinned image on pushes and pull requests, verifies
+that the container runs as UID 65532, executes the invariant tests, checks the
+sample finding, and runs the 100,000-call synthetic benchmark. Each successful
+run saves `sample-report.json` and `benchmark.json` as an `audit-evidence`
+artifact for seven days. The workflow uses read-only repository permissions
+and pins external actions to exact commit SHAs.
+
 ## Run locally
 
 Requires Python 3.13.3. No third-party Python packages are used.

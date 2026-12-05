@@ -40,7 +40,9 @@ earlier successful payment-service result and consumes that result. Tests
 cover late verification, customer claims, public information, unknown
 categories, failed payments, transaction mismatch, repeated confirmation,
 and malformed records. Calls have isolated state and are processed
-sequentially; no parallel execution claim is made.
+sequentially; no parallel execution claim is made. GitHub Actions rebuilds
+the pinned Docker image, verifies non-root execution, runs tests and a
+benchmark, and retains JSON evidence from each run.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
