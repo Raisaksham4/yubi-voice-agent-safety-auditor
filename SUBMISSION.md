@@ -3,7 +3,7 @@
 - **Candidate Name:** Saksham Rai
 - **Institution & Roll Identifier:** VIT Bhopal University | 23BSA10055
 - **GitHub Repository Link:** https://github.com/Raisaksham4/yubi-voice-agent-safety-auditor
-- **Target Implementation Commit Hash:** `c1f4aefc4d8ffc4130ab16ec40175f4a75b26db5`
+- **Target Implementation Commit Hash:** `685fa5055c8994a83285da82caf0fb09f4bf72aa`
 
 ## 1. Problem Definition
 
@@ -78,7 +78,7 @@ attribution, transcript-to-event extraction, and real-call validation.
 
 ## 8. AI Assistance Audit Log
 
-I used ChatGPT, including its Codex coding assistant, for implementation,
+I used ChatGPT, for implementation,
 tests, and documentation assistance. I reviewed its output and verified the solution
 with local tests, Docker runs, and GitHub Actions. Two flaws were found:
 
